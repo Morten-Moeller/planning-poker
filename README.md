@@ -29,7 +29,9 @@ Stand der Abgabe trägt den Tag `abgabe`.
 
 Voraussetzungen: JDK 25 (`JAVA_HOME`), Node in der Version aus `.nvmrc`, pnpm 12 und Git. Ein
 GitLab-Token mit Scope `api` (Abschnitt GitLab, Absatz Token) ist nur für echte Projekte nötig;
-ohne Token läuft die Anwendung im Demo-Modus mit Beispielprojekten (Abschnitt Demo-Modus). Aus
+ohne Token läuft die Anwendung im Demo-Modus mit Beispielprojekten (Abschnitt Demo-Modus). Ohne
+JDK, Node und pnpm startet `docker compose up --build --wait` alles (Abschnitt Mit Docker
+starten). Aus
 einem frischen Klon starten fünf Befehle die Anwendung; die letzten beiden laufen je in einem
 eigenen Terminal:
 
@@ -92,6 +94,34 @@ Demo-Modus (ADR 0018). Es gibt dafür keinen eigenen Schalter.
 
 Im Betrieb mit GitLab heißt das: Fehlt der Token, endet der Start nicht mehr mit einem Fehler.
 Der fehlende Token fällt an der Zeile im Log und am Hinweis in der Oberfläche auf.
+
+### Mit Docker starten
+
+Mit Docker und Docker Compose startet ein Befehl das Backend und beide Frontends, ohne JDK, Node
+und pnpm auf dem Rechner (ADR 0019):
+
+```bash
+git clone https://github.com/Morten-Moeller/planning-poker.git && cd planning-poker
+docker compose up --build --wait
+```
+
+Danach zeigt `http://localhost:4200` das Angular-Frontend und `http://localhost:4300` das
+React-Frontend. Je Frontend liefert ein nginx-Container die gebauten Dateien aus und reicht `/api`
+und `/ws` an den Backend-Container weiter. Das Backend ist nicht auf dem Host veröffentlicht.
+`docker compose down` stoppt alles; Sitzungen und Änderungen an den Beispieldaten gehen dabei
+verloren.
+
+- Ohne `.env` oder mit leerem `GITLAB_TOKEN` läuft das Backend im Demo-Modus (Abschnitt
+  Demo-Modus).
+- Mit `GITLAB_TOKEN=<token>` in `.env` arbeitet das Backend mit GitLab. Compose gibt alle Werte
+  aus `.env` an das Backend weiter, also auch die übrigen Schalter aus `.env.example`. Nach einer
+  Änderung an `.env` übernimmt `docker compose up --wait` die Werte.
+- Die Host-Ports kommen aus `FRONTEND_PORT` (Standard 4200) und `FRONTEND_REACT_PORT`
+  (Standard 4300) in `.env` oder der Umgebung, zum Beispiel
+  `FRONTEND_PORT=14200 docker compose up --build --wait`.
+
+Die Container sind zum Ausprobieren und für den Betrieb im internen Netz gedacht; TLS gibt es
+nicht. Der CI-Workflow `compose` baut die Images und prüft den Start.
 
 ## Variante
 

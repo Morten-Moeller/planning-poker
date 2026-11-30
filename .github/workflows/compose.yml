@@ -1,0 +1,77 @@
+name: Compose
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "docker/**"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - "backend/**"
+      - "frontend/**"
+      - "frontend-react/**"
+      - "contracts/**"
+      - ".github/workflows/compose.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docker/**"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - "backend/**"
+      - "frontend/**"
+      - "frontend-react/**"
+      - "contracts/**"
+      - ".github/workflows/compose.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    name: compose
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and start
+        run: docker compose up --build --wait --wait-timeout 300
+
+      - name: Check health and config
+        run: |
+          set -euo pipefail
+          for port in 4200 4300; do
+            curl -fsS -o /dev/null "http://localhost:${port}/api/health"
+            config="$(curl -fsS "http://localhost:${port}/api/config")"
+            echo "${port}: ${config}"
+            echo "${config}" | grep -q '"demo":true'
+          done
+
+      - name: Check pages
+        run: |
+          set -euo pipefail
+          check_page() {
+            local port="$1" marker="$2" path
+            for path in / /session/ABCDEFGH/join; do
+              curl -fsS "http://localhost:${port}${path}" | grep -q "${marker}"
+              echo "${port}${path}: ok"
+            done
+          }
+          check_page 4200 '<app-root>'
+          check_page 4300 '<div id="root">'
+
+      - name: Logs
+        if: ${{ failure() }}
+        run: docker compose logs --no-color
+
+      - name: Stop
+        if: ${{ always() }}
+        run: docker compose down
