@@ -75,6 +75,7 @@ stack:
   - "angular 22"
   - "quarkus-framework 3.40"
   - "react 19"
+  - "nginx 1.31"
 
 # Days after a line became LTS before `make deps` fails for a stack entry on an older line.
 stack_lts_grace_days: 30
