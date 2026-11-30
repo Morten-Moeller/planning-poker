@@ -1,7 +1,7 @@
 ---
 id: "0069"
 title: "Docker Compose: Backend und beide Frontends mit einem Befehl starten"
-status: approved
+status: Review
 risk: high
 adrs: ["0019"]
 owner: Morten Möller

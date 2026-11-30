@@ -1,5 +1,5 @@
 ---
-sources: [frontend/playwright.config.ts, frontend/e2e/**, backend/src/test/**, Makefile]
+sources: [frontend/playwright.config.ts, frontend/e2e/**, backend/src/test/**, Makefile, docker-compose.yml, docker/**, .github/workflows/compose.yml]
 ---
 
 # Testing rules
@@ -102,6 +102,24 @@ package`, then the jar with `-Dquarkus.profile=e2e` and
   master after the release; it waits for „Diskussion“, clicks `round-start` and waits for „Runde
   läuft“. „Erneut schätzen“ (`round-restart`, spec 0034, ADR 0012) leads straight to „Runde
   läuft“, without `startVoting(page)`.
+
+## Compose
+
+- The workflow `.github/workflows/compose.yml` (spec 0069, ADR 0019) builds the three images of
+  `docker-compose.yml`, starts them with `docker compose up --build --wait` without `.env` (demo
+  mode) and checks with `curl` through both nginx containers (ports 4200 and 4300):
+  `/api/health` answers 200, `/api/config` has `"demo":true`, `/` and `/session/ABCDEFGH/join`
+  deliver the page of the frontend (`<app-root>` for Angular, `<div id="root">` for React). It is
+  not a required check.
+- It runs on pull requests and pushes to `main` that change `docker/**`, `docker-compose.yml`,
+  `.dockerignore`, `backend/**`, `frontend/**`, `frontend-react/**`, `contracts/**` or the
+  workflow itself.
+- A change of the build or of the dev proxy of a frontend (`frontend/proxy.conf.mjs`,
+  `frontend-react/vite.config.ts`) changes `docker/` as well: the Dockerfile of the frontend or
+  `docker/nginx.conf`.
+- Locally: `docker compose up --build --wait` under `harness/scripts/app-lock.sh` (owner: the
+  branch), `docker compose down` before the release of the lock. `FRONTEND_PORT` and
+  `FRONTEND_REACT_PORT` change the host ports when a port is taken.
 
 ## Flaky tests (Unstete Tests)
 
