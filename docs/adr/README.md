@@ -23,3 +23,4 @@ Wann ein ADR nötig ist: `harness/policies/adr.md`. Format MADR aus `0000-templa
 | 0016 | Zweites Frontend mit React 19, Vite und UI SDK neben dem Angular-Frontend (weicht für die Oberfläche von A1.7 ab) | accepted | 2026-11-24 |
 | 0017 | Markdown im React-Frontend mit marked, bereinigt mit DOMPurify | accepted | 2026-11-25 |
 | 0018 | Demo-Modus ohne GitLab-Token mit eingebautem GitLab-Ersatz im Backend (ändert „ohne Token kein Start“ aus Spec 0003) | accepted | 2026-11-26 |
+| 0019 | Docker Compose mit einem Backend-Container und einem nginx-Container je Frontend | accepted | 2026-11-30 |
