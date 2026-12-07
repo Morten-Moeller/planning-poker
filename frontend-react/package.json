@@ -14,7 +14,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@ui-sdk/core": "0.1.0-beta.14",
+    "@ui-sdk/core": "0.1.0-beta.20",
     "@ui-sdk/react": "0.1.0-beta.14",
     "dompurify": "^3.5.0",
     "marked": "^18.2.1",
